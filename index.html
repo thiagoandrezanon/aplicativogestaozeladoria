@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gestão Zeladoria</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#1e3a8a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Zeladoria">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
+
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #1e3a8a;
+      --primary-bright: #2563eb;
+      --primary-soft: #eff6ff;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+    }
+
+    .h-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .h-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .h-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      min-width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0 8px;
+    }
+
+    .icon-btn:active { background: rgba(255, 255, 255, 0.28); }
+
+    .sync-badge {
+      background: var(--warn);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .net-pill {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #991b1b;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #3b82f6;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.65);
+    }
+
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .banner {
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .banner-warn { background: var(--warn-soft); color: #92400e; border: 1px solid #fde68a; }
+    .banner-danger { background: var(--danger-soft); color: #991b1b; border: 1px solid #fecaca; }
+    .banner-ok { background: var(--ok-soft); color: #065f46; border: 1px solid #a7f3d0; }
+
+    .semaforo-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .semaforo-strip::-webkit-scrollbar { display: none; }
+
+    .sem-chip {
+      flex: 0 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .sem-chip strong { font-size: 15px; }
+    .sem-red { border-color: #fecaca; background: var(--danger-soft); color: #991b1b; }
+    .sem-amber { border-color: #fde68a; background: var(--warn-soft); color: #92400e; }
+    .sem-ok { border-color: #a7f3d0; background: var(--ok-soft); color: #065f46; }
+
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .app-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    }
+
+    .app-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 8px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      transition: transform 0.1s;
+    }
+    .app-tile:active { transform: scale(0.96); }
+
+    .tile-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: #fff;
+    }
+    .tile-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .auth-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(160deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 390px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 26px 22px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+    }
+    .auth-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .auth-logo img { width: 48px; height: 48px; border-radius: 12px; }
+    .auth-logo h1 { margin: 0; font-size: 20px; color: var(--primary); }
+    .auth-logo p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 60;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    @media (min-width: 640px) {
+      .backdrop { align-items: center; padding: 20px; }
+    }
+    .sheet {
+      background: #fff;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 20px 20px 0 0;
+      padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+    @media (min-width: 640px) {
+      .sheet { border-radius: 18px; }
+    }
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .sheet-head h3 { margin: 0; font-size: 16px; }
+    .menu-item {
+      width: 100%;
+      text-align: left;
+      padding: 13px 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .menu-item.danger { color: var(--danger); border-color: #fecaca; background: var(--danger-soft); }
+
+    #toast {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 90;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .empty-state {
+      background: var(--card);
+      border: 1px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    #app-container {
+      background: transparent;
+    }
+    .user-chip-role {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+  <section id="view-link" class="hidden" style="padding:16px;max-width:680px;margin:0 auto;"></section>
+
+  <section id="view-login" class="auth-wrap hidden">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <img src="./icon-192.png" alt="Logo Gestão Zeladoria">
+        <div>
+          <h1>Gestão Zeladoria</h1>
+          <p>Acesso seguro • equipe e clientes</p>
+        </div>
+      </div>
+
+      <div id="login-error" class="banner banner-danger hidden"></div>
+
+      <form id="form-login">
+        <div class="field">
+          <label for="inp-login">Login</label>
+          <input id="inp-login" type="text" autocomplete="username" autocapitalize="none" required placeholder="seu.login">
+        </div>
+        <div class="field">
+          <label for="inp-senha">Senha</label>
+          <input id="inp-senha" type="password" autocomplete="current-password" required placeholder="••••••••">
+        </div>
+        <button id="btn-entrar" type="submit" class="btn btn-primary btn-block">Entrar</button>
+      </form>
+
+      <p style="font-size:11px;color:var(--muted);text-align:center;margin:14px 0 0;line-height:1.4;">
+        Primeiro acesso precisa de internet. Depois, OSs, checklists, compras e ponto continuam funcionando offline.
+      </p>
+    </div>
+  </section>
+
+  <section id="view-hub" class="hidden">
+    <header>
+      <div class="h-left">
+        <button id="btn-voltar" class="icon-btn hidden" aria-label="Voltar">←</button>
+        <h1 id="header-title" class="h-title">Gestão Zeladoria</h1>
+      </div>
+      <div class="h-actions">
+        <span id="net-offline-pill" class="net-pill hidden">Offline</span>
+        <button id="btn-pending" class="sync-badge hidden" title="Sincronizar fila offline">⏳ <span id="pending-count">0</span></button>
+        <button id="btn-refresh" class="icon-btn" title="Atualizar e sincronizar">↻</button>
+        <div id="header-avatar" class="avatar" title="Usuário logado"></div>
+        <button id="btn-menu" class="icon-btn" aria-label="Menu">⋮</button>
+      </div>
+    </header>
+
+    <main>
+      <div id="hub-home">
+        <div id="home-banner" class="hidden"></div>
+        <div id="semaforo-strip" class="semaforo-strip"></div>
+        <div id="app-grid" class="app-grid"></div>
+        <div id="empty-apps" class="empty-state hidden">
+          <strong>Nenhum módulo carregado ainda.</strong><br>
+          Assim que os arquivos <code>.js</code> estiverem em <code>01_Sistema/apps/</code> no Drive, toque em <strong>↻ Atualizar</strong>.
+        </div>
+      </div>
+
+      <div id="app-container" class="hidden"></div>
+    </main>
+  </section>
+
+  <div id="modal-backdrop" class="backdrop hidden">
+    <div class="sheet" id="modal-sheet"></div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+
+  <script>
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxFzBCEhZKRpq5lABiRKwjDRi7A34UrTr0Ky9ZnhgRgDV2j1dAei5b96Fm1E_hm2Ks9yA/exec';
+
+    const LS_TOKEN = 'gz_session_token';
+    const LS_USER = 'gz_session_user';
+    const LS_ORDER = 'gz_home_prefs_';
+    const MAX_ANEXO_BYTES = 8 * 1024 * 1024;
+
+    const MODULOS_REGISTRADOS = {};
+    let APP_ATIVO = null;
+    let SESSAO_TOKEN = localStorage.getItem(LS_TOKEN) || '';
+    let USUARIO_ATUAL = null;
+    let SINCRONIZANDO = false;
+    let SYNC_LISTENERS = [];
+
+    try { USUARIO_ATUAL = JSON.parse(localStorage.getItem(LS_USER) || 'null'); } catch (e) {}
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    const IDB = {
+      dbPromise: null,
+      open() {
+        if (this.dbPromise) return this.dbPromise;
+        this.dbPromise = new Promise((resolve, reject) => {
+          const req = indexedDB.open('gz_offline_db', 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('apps_cache')) db.createObjectStore('apps_cache', { keyPath: 'id' });
+            if (!db.objectStoreNames.contains('dados_cache')) db.createObjectStore('dados_cache', { keyPath: 'chave' });
+            if (!db.objectStoreNames.contains('fila_eventos')) db.createObjectStore('fila_eventos', { keyPath: 'event_id' });
+            if (!db.objectStoreNames.contains('fila_anexos')) db.createObjectStore('fila_anexos', { keyPath: 'local_id' });
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        return this.dbPromise;
+      },
+      async get(store, key) {
+        const db = await this.open();
+        return new Promise((res, rej) => {
+          const tx = db.transaction(store, 'readonly');
+          const r = tx.objectStore(store).get(key);
+          r.onsuccess = () => res(r.result || null);
+          r.onerror = () => rej(r.error);
+        });
+      },
+      async getAll(store) {
+        const db = await this.open();
+        return new Promise((res, rej) => {
+          const tx = db.transaction(store, 'readonly');
+          const r = tx.objectStore(store).getAll();
+          r.onsuccess = () => res(r.result || []);
+          r.onerror = () => rej(r.error);
+        });
+      },
+      async put(store, obj) {
+        const db = await this.open();
+        return new Promise((res, rej) => {
+          const tx = db.transaction(store, 'readwrite');
+          tx.objectStore(store).put(obj);
+          tx.oncomplete = () => res(true);
+          tx.onerror = () => rej(tx.error);
+        });
+      },
+      async del(store, key) {
+        const db = await this.open();
+        return new Promise((res, rej) => {
+          const tx = db.transaction(store, 'readwrite');
+          tx.objectStore(store).delete(key);
+          tx.oncomplete = () => res(true);
+          tx.onerror = () => rej(tx.error);
+        });
+      },
+      async clear(store) {
+        const db = await this.open();
+        return new Promise((res, rej) => {
+          const tx = db.transaction(store, 'readwrite');
+          tx.objectStore(store).clear();
+          tx.oncomplete = () => res(true);
+          tx.onerror = () => rej(tx.error);
+        });
+      }
+    };
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function uuid() {
+      if (crypto && crypto.randomUUID) return crypto.randomUUID();
+      return 'ev-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+    }
+
+    let toastTimer = null;
+    function notificar(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function confirmar(msg) {
+      return Promise.resolve(window.confirm(msg));
+    }
+
+    function mesAtual() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    }
+
+    function obterGPS(timeoutMs = 5000) {
+      return new Promise((resolve) => {
+        if (!navigator.geolocation) return resolve({ disponivel: false, motivo: 'SEM_SUPORTE' });
+        let feito = false;
+        const timer = setTimeout(() => {
+          if (!feito) { feito = true; resolve({ disponivel: false, motivo: 'TIMEOUT' }); }
+        }, timeoutMs);
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            if (feito) return;
+            feito = true; clearTimeout(timer);
+            resolve({
+              disponivel: true,
+              lat: Number(pos.coords.latitude.toFixed(6)),
+              lng: Number(pos.coords.longitude.toFixed(6)),
+              precisao_m: Math.round(pos.coords.accuracy || 0)
+            });
+          },
+          () => {
+            if (feito) return;
+            feito = true; clearTimeout(timer);
+            resolve({ disponivel: false, motivo: 'INDISPONIVEL' });
+          },
+          { enableHighAccuracy: false, timeout: timeoutMs, maximumAge: 60000 }
+        );
+      });
+    }
+
+    function comprimirImagem(file, maxDim = 1280, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type || !file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = () => resolve({
+            base64: reader.result,
+            mime_type: (file && file.type) || 'application/octet-stream',
+            nome_arquivo: (file && file.name) || 'anexo.bin',
+            tamanho_bytes: (file && file.size) || 0
+          });
+          reader.onerror = () => reject(new Error('Falha ao ler arquivo.'));
+          reader.readAsDataURL(file);
+          return;
+        }
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width >= height) { height = Math.round(height * (maxDim / width)); width = maxDim; }
+            else { width = Math.round(width * (maxDim / height)); height = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          const estBytes = Math.round((dataUrl.split(',')[1].length * 3) / 4);
+          resolve({
+            base64: dataUrl,
+            mime_type: 'image/jpeg',
+            nome_arquivo: (file.name || 'foto.jpg').replace(/\.[^.]+$/, '') + '.jpg',
+            tamanho_bytes: estBytes
+          });
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Imagem inválida.')); };
+        img.src = url;
+      });
+    }
+
+    async function chamarApi(acao, payload = {}, tokenOverride = null) {
+      if (!WEB_APP_URL || WEB_APP_URL.includes('COLE_AQUI')) {
+        throw new Error('Configure WEB_APP_URL no index.html antes de usar.');
+      }
+      const res = await fetch(WEB_APP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          acao,
+          token: tokenOverride !== null ? tokenOverride : SESSAO_TOKEN,
+          payload
+        })
+      });
+      const data = await res.json();
+      if (!data || !data.ok) {
+        const err = new Error((data && data.erro) || 'Erro de comunicação.');
+        err.codigo = (data && data.codigo) || 'ERRO_API';
+        if (err.codigo === 'AUTH_INVALIDA' || err.codigo === 'SESSAO_EXPIRADA') {
+          if (acao !== 'login') notificar(err.message);
+        }
+        throw err;
+      }
+      return data;
+    }
+
+    async function atualizarIndicadorOffline() {
+      const evs = await IDB.getAll('fila_eventos');
+      const anxs = await IDB.getAll('fila_anexos');
+      const total = evs.length + anxs.length;
+      document.getElementById('pending-count').textContent = String(total);
+      document.getElementById('btn-pending').classList.toggle('hidden', total === 0);
+      document.getElementById('net-offline-pill').classList.toggle('hidden', navigator.onLine);
+      SYNC_LISTENERS.forEach((fn) => { try { fn({ pendentes: total, online: navigator.onLine }); } catch (e) {} });
+    }
+
+    async function sincronizarFila(silencioso = false) {
+      if (SINCRONIZANDO || !navigator.onLine || !SESSAO_TOKEN) return { ok: false, motivo: 'INDISPONIVEL' };
+      SINCRONIZANDO = true;
+      let enviados = 0;
+      let quarentena = 0;
+      let falhas = 0;
+      try {
+        const evs = (await IDB.getAll('fila_eventos')).sort((a, b) => (a.criado_local || 0) - (b.criado_local || 0));
+        for (const ev of evs) {
+          try {
+            const resp = await chamarApi('enviarEvento', ev);
+            await IDB.del('fila_eventos', ev.event_id);
+            enviados++;
+            if (resp.quarentena) quarentena++;
+          } catch (e) {
+            if (e.codigo === 'SEM_PERMISSAO' || e.codigo === 'OPERACAO_PROIBIDA') {
+              ev.ultimo_erro = e.message;
+              await IDB.put('fila_eventos', ev);
+            }
+            falhas++;
+            if (!e.codigo) break;
+          }
+        }
+
+        const anxs = (await IDB.getAll('fila_anexos')).sort((a, b) => (a.criado_local || 0) - (b.criado_local || 0));
+        for (const ax of anxs) {
+          try {
+            const resp = await chamarApi('subirAnexo', ax.payload);
+            await IDB.del('fila_anexos', ax.local_id);
+            enviados++;
+            if (resp.quarentena) quarentena++;
+          } catch (e) {
+            ax.ultimo_erro = e.message;
+            await IDB.put('fila_anexos', ax);
+            falhas++;
+            if (!e.codigo) break;
+          }
+        }
+
+        await atualizarIndicadorOffline();
+        if (!silencioso && (enviados > 0 || falhas > 0)) {
+          let msg = `${enviados} item(ns) sincronizado(s).`;
+          if (quarentena > 0) msg += ` ${quarentena} retido(s) para revisão do admin.`;
+          if (falhas > 0) msg += ` ${falhas} pendente(s).`;
+          notificar(msg);
+        }
+        return { ok: true, enviados, quarentena, falhas };
+      } finally {
+        SINCRONIZANDO = false;
+      }
+    }
+
+    window.APP_HUB = {
+      registrar(def) {
+        if (!def || !def.id) return;
+        MODULOS_REGISTRADOS[def.id] = def;
+      }
+    };
+
+    function criarApiParaApp(appId) {
+      return {
+        appId,
+        get usuario() { return USUARIO_ATUAL; },
+        get online() { return navigator.onLine; },
+        esc,
+        uuid,
+        mesAtual,
+        obterGPS,
+        comprimirImagem,
+        notificar,
+        confirmar,
+        voltarHome: () => mostrarHome(),
+        sincronizarFila: () => sincronizarFila(false),
+        onSyncStatus: (fn) => { SYNC_LISTENERS.push(fn); },
+
+        async lerColecao(modulo, opcoes = {}) {
+          const mes = opcoes.mes || mesAtual();
+          const chave = `${USUARIO_ATUAL ? USUARIO_ATUAL.id : 'anon'}:${modulo}:${mes}`;
+          if (navigator.onLine) {
+            try {
+              const r = await chamarApi('lerColecao', { modulo, mes });
+              await IDB.put('dados_cache', { chave, dados: r.dados, salvo_em: new Date().toISOString() });
+              return r.dados;
+            } catch (e) {
+              if (e.codigo === 'AUTH_INVALIDA' || e.codigo === 'SESSAO_EXPIRADA') throw e;
+            }
+          }
+          const cache = await IDB.get('dados_cache', chave);
+          return cache ? cache.dados : (modulo === 'empresa' ? {} : []);
+        },
+
+        async enviarEvento(modulo, operacao, dados, opcoes = {}) {
+          const gps = opcoes.capturarGps ? await obterGPS(4500) : { disponivel: false };
+          const ev = {
+            event_id: opcoes.event_id || uuid(),
+            modulo,
+            mes: opcoes.mes || mesAtual(),
+            operacao: String(operacao || 'CRIAR').toUpperCase(),
+            dados,
+            hora_no_aparelho: new Date().toISOString(),
+            gps,
+            criado_local: Date.now()
+          };
+          if (navigator.onLine) {
+            try {
+              const resp = await chamarApi('enviarEvento', ev);
+              if (resp.quarentena) notificar('Registro enviado para quarentena do admin.');
+              return resp;
+            } catch (e) {
+              if (e.codigo === 'SEM_PERMISSAO' || e.codigo === 'OPERACAO_PROIBIDA' || e.codigo === 'REGISTRO_NAO_ENCONTRADO') {
+                throw e;
+              }
+            }
+          }
+          await IDB.put('fila_eventos', ev);
+          await atualizarIndicadorOffline();
+          notificar('Sem sinal: salvo na fila offline.');
+          return { ok: true, pendente_sync: true, event_id: ev.event_id };
+        },
+
+        async subirAnexo(meta, fileOuBlob) {
+          const prep = await comprimirImagem(fileOuBlob, meta.maxDim || 1280, meta.quality || 0.78);
+          if (prep.tamanho_bytes > MAX_ANEXO_BYTES) {
+            throw new Error('Arquivo acima do limite de 8 MB após compressão.');
+          }
+          const payload = {
+            base64: prep.base64,
+            nome_arquivo: meta.nome_arquivo || prep.nome_arquivo,
+            mime_type: meta.mime_type || prep.mime_type,
+            dono_tipo: meta.dono_tipo || 'EMPRESA',
+            dono_id: meta.dono_id || 'GERAL',
+            categoria: meta.categoria || 'OUTROS',
+            sigilo: meta.sigilo || 'RH_ADMIN',
+            data_emissao: meta.data_emissao || null,
+            data_vencimento: meta.data_vencimento || null
+          };
+          if (navigator.onLine) {
+            try {
+              return await chamarApi('subirAnexo', payload);
+            } catch (e) {
+              if (e.codigo === 'SEM_PERMISSAO' || e.codigo === 'ARQUIVO_GRANDE') throw e;
+            }
+          }
+          await IDB.put('fila_anexos', {
+            local_id: uuid(),
+            payload,
+            resumo: `${payload.categoria} • ${payload.nome_arquivo}`,
+            criado_local: Date.now()
+          });
+          await atualizarIndicadorOffline();
+          notificar('Anexo salvo na fila offline.');
+          return { ok: true, pendente_sync: true };
+        },
+
+        async abrirAnexo(docId) {
+          return chamarApi('abrirAnexo', { doc_id: docId });
+        },
+
+        async gerarLinkTemporario(recursoTipo, recursoId, diasValidade = 15, mes = null) {
+          const r = await chamarApi('gerarLinkTemporario', {
+            recurso_tipo: recursoTipo,
+            recurso_id: recursoId,
+            dias_validade: diasValidade,
+            mes: mes || mesAtual()
+          });
+          const base = window.location.origin + window.location.pathname;
+          r.url = `${base}#link=${encodeURIComponent(r.token)}`;
+          return r;
+        },
+
+        async chamarAdmin(acaoAdmin, payload = {}) {
+          return chamarApi(acaoAdmin, payload);
+        }
+      };
+    }
+
+    function carregarPrefsHome() {
+      if (!USUARIO_ATUAL) return { ocultos: [], ordem: [] };
+      try {
+        return JSON.parse(localStorage.getItem(LS_ORDER + USUARIO_ATUAL.id) || '{"ocultos":[],"ordem":[]}');
+      } catch (e) { return { ocultos: [], ordem: [] }; }
+    }
+
+    function salvarPrefsHome(prefs) {
+      if (!USUARIO_ATUAL) return;
+      localStorage.setItem(LS_ORDER + USUARIO_ATUAL.id, JSON.stringify(prefs));
+    }
+
+    function executarCodigoApps(appsArr) {
+      Object.keys(MODULOS_REGISTRADOS).forEach((k) => delete MODULOS_REGISTRADOS[k]);
+      for (const app of appsArr) {
+        try {
+          new Function(app.codigo)();
+        } catch (e) {
+          console.error('Erro ao carregar app:', app.arquivo, e);
+        }
+      }
+    }
+
+    function renderAvatar() {
+      const el = document.getElementById('header-avatar');
+      if (!USUARIO_ATUAL) { el.innerHTML = ''; return; }
+      if (USUARIO_ATUAL.foto_url) {
+        el.innerHTML = `<img src="${esc(USUARIO_ATUAL.foto_url)}" alt="">`;
+      } else {
+        const ini = (USUARIO_ATUAL.nome || 'U').trim().split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
+        el.textContent = ini;
+      }
+    }
+
+    function renderSemaforo(s) {
+      const strip = document.getElementById('semaforo-strip');
+      if (!s) { strip.innerHTML = ''; return; }
+      const chips = [];
+      if (s.compras_servico_parado > 0) chips.push({ cls: 'sem-red', icon: '🛑', n: s.compras_servico_parado, t: 'Serviço parado' });
+      if (s.docs_vencidos > 0) chips.push({ cls: 'sem-red', icon: '📄', n: s.docs_vencidos, t: 'Docs vencidos' });
+      if (s.os_atrasadas > 0) chips.push({ cls: 'sem-red', icon: '⏰', n: s.os_atrasadas, t: 'OS atrasadas' });
+      if (s.docs_vencendo_30d > 0) chips.push({ cls: 'sem-amber', icon: '⚠️', n: s.docs_vencendo_30d, t: 'Vencendo 30d' });
+      if (s.compras_pendentes > 0) chips.push({ cls: 'sem-amber', icon: '🛒', n: s.compras_pendentes, t: 'Compras pend.' });
+      if (s.chamados_abertos > 0) chips.push({ cls: 'sem-amber', icon: '📩', n: s.chamados_abertos, t: 'Chamados' });
+      if (s.quarentena_pendentes > 0) chips.push({ cls: 'sem-red', icon: '🔒', n: s.quarentena_pendentes, t: 'Quarentena' });
+      if (s.tickets_abertos > 0) chips.push({ cls: 'sem-amber', icon: '🎫', n: s.tickets_abertos, t: 'Tickets' });
+
+      if (!chips.length) {
+        strip.innerHTML = `<div class="sem-chip sem-ok">✅ <strong>Tudo em dia</strong></div>`;
+        return;
+      }
+      strip.innerHTML = chips.map((c) => `
+        <div class="sem-chip ${c.cls}">
+          <span>${c.icon}</span>
+          <strong>${c.n}</strong>
+          <span>${esc(c.t)}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderGridApps() {
+      const grid = document.getElementById('app-grid');
+      const empty = document.getElementById('empty-apps');
+      const prefs = carregarPrefsHome();
+      const todos = Object.values(MODULOS_REGISTRADOS);
+
+      if (!todos.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      todos.sort((a, b) => {
+        const ia = prefs.ordem.indexOf(a.id);
+        const ib = prefs.ordem.indexOf(b.id);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return (a.ordem || 99) - (b.ordem || 99) || String(a.nome).localeCompare(String(b.nome));
+      });
+
+      const visiveis = todos.filter((a) => !prefs.ocultos.includes(a.id));
+      grid.innerHTML = visiveis.map((app) => `
+        <div class="app-tile" data-app-id="${esc(app.id)}">
+          <div class="tile-icon" style="background:${esc(app.cor || '#1e3a8a')}">${esc(app.icone || '📦')}</div>
+          <div class="tile-name">${esc(app.nome || app.id)}</div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('.app-tile').forEach((tile) => {
+        tile.addEventListener('click', () => abrirApp(tile.dataset.appId));
+      });
+    }
+
+    async function abrirApp(appId) {
+      const def = MODULOS_REGISTRADOS[appId];
+      if (!def || typeof def.iniciar !== 'function') {
+        notificar('Módulo indisponível.');
+        return;
+      }
+      APP_ATIVO = appId;
+      document.getElementById('hub-home').classList.add('hidden');
+      const container = document.getElementById('app-container');
+      container.innerHTML = '';
+      container.classList.remove('hidden');
+      document.getElementById('btn-voltar').classList.remove('hidden');
+      document.getElementById('header-title').textContent = def.nome || appId;
+      try {
+        await def.iniciar(container, criarApiParaApp(appId));
+      } catch (e) {
+        container.innerHTML = `<div class="banner banner-danger">Erro ao abrir módulo: ${esc(e.message)}</div>`;
+      }
+    }
+
+    function mostrarHome() {
+      APP_ATIVO = null;
+      document.getElementById('app-container').classList.add('hidden');
+      document.getElementById('app-container').innerHTML = '';
+      document.getElementById('hub-home').classList.remove('hidden');
+      document.getElementById('btn-voltar').classList.add('hidden');
+      document.getElementById('header-title').textContent = 'Gestão Zeladoria';
+    }
+
+    async function carregarAppsEDados(forcarOnline = false) {
+      const cachedApps = await IDB.getAll('apps_cache');
+      if (cachedApps.length) {
+        executarCodigoApps(cachedApps);
+        renderGridApps();
+      }
+      if (!navigator.onLine) {
+        await atualizarIndicadorOffline();
+        return;
+      }
+
+      try {
+        if (forcarOnline) await sincronizarFila(false);
+
+        const [respApps, respSem] = await Promise.all([
+          chamarApi('listarApps', {}),
+          chamarApi('resumoSemaforo', {}).catch(() => null)
+        ]);
+
+        await IDB.clear('apps_cache');
+        for (const a of (respApps.apps || [])) {
+          await IDB.put('apps_cache', a);
+        }
+        executarCodigoApps(respApps.apps || []);
+        renderGridApps();
+        if (respSem && respSem.semaforo) renderSemaforo(respSem.semaforo);
+      } catch (e) {
+        if (e.codigo === 'AUTH_INVALIDA' || e.codigo === 'SESSAO_EXPIRADA' || e.codigo === 'CONTA_INATIVA') {
+          fazerLogoutLocal();
+        } else {
+          notificar('Usando cópia offline (' + e.message + ').');
+        }
+      }
+      await atualizarIndicadorOffline();
+    }
+
+    function abrirModal(html) {
+      document.getElementById('modal-sheet').innerHTML = html;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+    function fecharModal() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+      document.getElementById('modal-sheet').innerHTML = '';
+    }
+    document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-backdrop') fecharModal();
+    });
+
+    function abrirMenuPrincipal() {
+      abrirModal(`
+        <div class="sheet-head">
+          <div>
+            <h3>${esc(USUARIO_ATUAL ? USUARIO_ATUAL.nome : '')}</h3>
+            <div class="user-chip-role">Perfil: ${esc(USUARIO_ATUAL ? USUARIO_ATUAL.papel : '')}</div>
+          </div>
+          <button class="btn btn-sm" id="m-close">Fechar</button>
+        </div>
+        <button class="menu-item" id="m-sync"><span>🔄 Sincronizar fila offline</span><span>→</span></button>
+        <button class="menu-item" id="m-org"><span>🧩 Organizar tela inicial</span><span>→</span></button>
+        <button class="menu-item" id="m-ticket"><span>🎫 Abrir ticket (bug / ideia)</span><span>→</span></button>
+        <button class="menu-item" id="m-zap"><span>📲 Compartilhar por WhatsApp</span><span>→</span></button>
+        <button class="menu-item" id="m-senha"><span>🔑 Alterar minha senha</span><span>→</span></button>
+        <button class="menu-item danger" id="m-sair"><span>🚪 Sair da conta</span><span>→</span></button>
+      `);
+      document.getElementById('m-close').onclick = fecharModal;
+      document.getElementById('m-sync').onclick = abrirModalFilaOffline;
+      document.getElementById('m-org').onclick = abrirModalOrganizar;
+      document.getElementById('m-ticket').onclick = abrirModalTicket;
+      document.getElementById('m-zap').onclick = () => {
+        const url = window.location.origin + window.location.pathname;
+        const msg = encodeURIComponent(`Acesse o app Gestão Zeladoria:\n${url}\n\nDica: abra no Chrome (Android) ou Safari (iPhone) e escolha "Adicionar à tela inicial".`);
+        window.open(`https://wa.me/?text=${msg}`, '_blank');
+        fecharModal();
+      };
+      document.getElementById('m-senha').onclick = () => abrirModalTrocarSenha(false);
+      document.getElementById('m-sair').onclick = async () => {
+        if (await confirmar('Deseja sair desta conta? (Itens offline pendentes continuam neste aparelho até sincronizar.)')) {
+          try { if (navigator.onLine) await chamarApi('logout', {}); } catch (e) {}
+          fazerLogoutLocal();
+          fecharModal();
+        }
+      };
+    }
+
+    async function abrirModalFilaOffline() {
+      const evs = await IDB.getAll('fila_eventos');
+      const anxs = await IDB.getAll('fila_anexos');
+      const itens = [
+        ...evs.map((e) => `<div class="card" style="padding:10px;margin-bottom:8px;font-size:12px;"><strong>Evento: ${esc(e.modulo)} (${esc(e.operacao)})</strong><br>${esc(e.hora_no_aparelho || '')}${e.ultimo_erro ? `<br><span style="color:var(--danger)">${esc(e.ultimo_erro)}</span>` : ''}</div>`),
+        ...anxs.map((a) => `<div class="card" style="padding:10px;margin-bottom:8px;font-size:12px;"><strong>Anexo: ${esc(a.resumo)}</strong>${a.ultimo_erro ? `<br><span style="color:var(--danger)">${esc(a.ultimo_erro)}</span>` : ''}</div>`)
+      ].join('');
+      abrirModal(`
+        <div class="sheet-head"><h3>Fila Offline (${evs.length + anxs.length})</h3><button class="btn btn-sm" id="m-close">Fechar</button></div>
+        ${itens || '<p style="font-size:13px;color:var(--muted);">Nenhum item pendente de envio.</p>'}
+        <button class="btn btn-primary btn-block" id="m-sync-now" ${navigator.onLine ? '' : 'disabled'}>Sincronizar agora</button>
+      `);
+      document.getElementById('m-close').onclick = fecharModal;
+      document.getElementById('m-sync-now').onclick = async () => {
+        await sincronizarFila(false);
+        abrirModalFilaOffline();
+      };
+    }
+
+    function abrirModalOrganizar() {
+      const todos = Object.values(MODULOS_REGISTRADOS);
+      const prefs = carregarPrefsHome();
+      abrirModal(`
+        <div class="sheet-head"><h3>Organizar Tela Inicial</h3><button class="btn btn-sm" id="m-close">Fechar</button></div>
+        <p style="font-size:12px;color:var(--muted);margin-top:0;">Escolha quais módulos aparecem na sua tela inicial:</p>
+        <div id="org-list">
+          ${todos.map((a) => `
+            <label class="menu-item" style="font-weight:500;">
+              <span>${esc(a.icone || '📦')} ${esc(a.nome || a.id)}</span>
+              <input type="checkbox" data-org-id="${esc(a.id)}" ${prefs.ocultos.includes(a.id) ? '' : 'checked'}>
+            </label>
+          `).join('') || '<p style="font-size:13px;color:var(--muted);">Nenhum módulo instalado ainda.</p>'}
+        </div>
+        <button class="btn btn-primary btn-block" id="m-org-save">Salvar</button>
+      `);
+      document.getElementById('m-close').onclick = fecharModal;
+      document.getElementById('m-org-save').onclick = () => {
+        const ocultos = [];
+        document.querySelectorAll('[data-org-id]').forEach((cb) => {
+          if (!cb.checked) ocultos.push(cb.dataset.orgId);
+        });
+        prefs.ocultos = ocultos;
+        salvarPrefsHome(prefs);
+        renderGridApps();
+        fecharModal();
+        notificar('Tela inicial atualizada.');
+      };
+    }
+
+    function abrirModalTicket() {
+      abrirModal(`
+        <div class="sheet-head"><h3>Abrir Ticket</h3><button class="btn btn-sm" id="m-close">Fechar</button></div>
+        <div class="field">
+          <label>Tipo</label>
+          <select id="tk-tipo"><option value="BUG">Bug / Problema</option><option value="IDEIA">Ideia / Melhoria</option></select>
+        </div>
+        <div class="field">
+          <label>Módulo</label>
+          <input id="tk-app" value="${esc(APP_ATIVO || 'hub')}" />
+        </div>
+        <div class="field">
+          <label>Descrição</label>
+          <textarea id="tk-desc" rows="4" placeholder="Conte o que aconteceu ou o que deseja melhorar..."></textarea>
+        </div>
+        <button class="btn btn-primary btn-block" id="tk-send">Enviar Ticket</button>
+      `);
+      document.getElementById('m-close').onclick = fecharModal;
+      document.getElementById('tk-send').onclick = async () => {
+        try {
+          await chamarApi('abrirTicket', {
+            tipo: document.getElementById('tk-tipo').value,
+            app_id: document.getElementById('tk-app').value,
+            descricao: document.getElementById('tk-desc').value
+          });
+          fecharModal();
+          notificar('Ticket enviado para o administrador!');
+        } catch (e) { notificar(e.message); }
+      };
+    }
+
+    function abrirModalTrocarSenha(obrigatoria) {
+      abrirModal(`
+        <div class="sheet-head">
+          <h3>${obrigatoria ? 'Defina sua nova senha' : 'Alterar Senha'}</h3>
+          ${obrigatoria ? '' : '<button class="btn btn-sm" id="m-close">Fechar</button>'}
+        </div>
+        ${obrigatoria ? '<div class="banner banner-warn">Por segurança, troque a senha temporária antes de continuar.</div>' : ''}
+        <div class="field"><label>Senha atual</label><input id="pw-atual" type="password" autocomplete="current-password"></div>
+        <div class="field"><label>Nova senha (mín. 8 caracteres)</label><input id="pw-nova" type="password" autocomplete="new-password"></div>
+        <button class="btn btn-primary btn-block" id="pw-save">Salvar nova senha</button>
+      `);
+      const btnClose = document.getElementById('m-close');
+      if (btnClose) btnClose.onclick = fecharModal;
+      document.getElementById('pw-save').onclick = async () => {
+        try {
+          const r = await chamarApi('trocarSenha', {
+            senha_atual: document.getElementById('pw-atual').value,
+            senha_nova: document.getElementById('pw-nova').value
+          });
+          USUARIO_ATUAL = r.usuario;
+          localStorage.setItem(LS_USER, JSON.stringify(USUARIO_ATUAL));
+          fecharModal();
+          notificar('Senha alterada com sucesso!');
+        } catch (e) { notificar(e.message); }
+      };
+    }
+
+    function fazerLogoutLocal() {
+      SESSAO_TOKEN = '';
+      USUARIO_ATUAL = null;
+      localStorage.removeItem(LS_TOKEN);
+      localStorage.removeItem(LS_USER);
+      mostrarLogin();
+    }
+
+    function mostrarLogin() {
+      document.getElementById('view-hub').classList.add('hidden');
+      document.getElementById('view-link').classList.add('hidden');
+      document.getElementById('view-login').classList.remove('hidden');
+    }
+
+    function entrarNoHub() {
+      document.getElementById('view-login').classList.add('hidden');
+      document.getElementById('view-link').classList.add('hidden');
+      document.getElementById('view-hub').classList.remove('hidden');
+      renderAvatar();
+      mostrarHome();
+      carregarAppsEDados(false);
+      if (USUARIO_ATUAL && USUARIO_ATUAL.trocar_senha_obrigatoria && navigator.onLine) {
+        abrirModalTrocarSenha(true);
+      }
+    }
+
+    document.getElementById('form-login').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('login-error');
+      const btn = document.getElementById('btn-entrar');
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Entrando...';
+      try {
+        const r = await chamarApi('login', {
+          login: document.getElementById('inp-login').value.trim(),
+          senha: document.getElementById('inp-senha').value,
+          user_agent: navigator.userAgent.slice(0, 150)
+        }, '');
+        SESSAO_TOKEN = r.token;
+        USUARIO_ATUAL = r.usuario;
+        localStorage.setItem(LS_TOKEN, SESSAO_TOKEN);
+        localStorage.setItem(LS_USER, JSON.stringify(USUARIO_ATUAL));
+        document.getElementById('inp-senha').value = '';
+        entrarNoHub();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Entrar';
+      }
+    });
+
+    async function abrirVisualizacaoLink(token) {
+      document.getElementById('view-login').classList.add('hidden');
+      document.getElementById('view-hub').classList.add('hidden');
+      const sec = document.getElementById('view-link');
+      sec.classList.remove('hidden');
+      sec.innerHTML = '<div class="card">Carregando documento...</div>';
+      try {
+        const r = await chamarApi('abrirLinkTemporario', { token }, '');
+        const validade = r.expira_em ? new Date(r.expira_em).toLocaleDateString('pt-BR') : '';
+        if (r.tipo === 'ORCAMENTO') {
+          const d = r.dados;
+          const jaResp = ['APROVADO', 'RECUSADO'].includes(d.status);
+          sec.innerHTML = `
+            <div class="card">
+              <h2 style="margin:0 0 4px;">Orçamento ${esc(d.id || '')}</h2>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Status: <strong>${esc(d.status)}</strong> • Válido até ${esc(validade)}</div>
+              <pre style="white-space:pre-wrap;font-size:13px;background:#f8fafc;padding:12px;border-radius:10px;">${esc(JSON.stringify(d.itens || d.resumo || d, null, 2))}</pre>
+              ${jaResp ? '' : `
+                <div class="field" style="margin-top:14px;"><label>Seu nome (responsável)</label><input id="lk-nome" placeholder="Nome completo"></div>
+                <div class="field"><label>Observação (opcional)</label><textarea id="lk-obs" rows="2"></textarea></div>
+                <div style="display:flex;gap:8px;">
+                  <button class="btn btn-ok" style="flex:1" id="lk-aprovar">Aprovar</button>
+                  <button class="btn btn-danger" style="flex:1" id="lk-recusar">Recusar</button>
+                </div>
+              `}
+            </div>`;
+          const bind = (decisao) => async () => {
+            try {
+              await chamarApi('aprovarLinkTemporario', {
+                token, decisao,
+                nome_responsavel: document.getElementById('lk-nome').value,
+                observacao: document.getElementById('lk-obs').value
+              }, '');
+              notificar('Resposta registrada!');
+              abrirVisualizacaoLink(token);
+            } catch (e) { notificar(e.message); }
+          };
+          const bA = document.getElementById('lk-aprovar');
+          const bR = document.getElementById('lk-recusar');
+          if (bA) bA.onclick = bind('APROVADO');
+          if (bR) bR.onclick = bind('RECUSADO');
+        } else if (r.tipo === 'DOSSIE_PORTARIA') {
+          const d = r.dados;
+          sec.innerHTML = `
+            <div class="card">
+              <h2 style="margin:0 0 4px;">Dossiê de Portaria</h2>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">${esc(d.empresa.razao_social)} • CNPJ ${esc(d.empresa.cnpj)} • Link válido até ${esc(validade)}</div>
+              <h4>Certidões da Empresa</h4>
+              ${(d.certidoes || []).map((c) => `<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;">${esc(c.categoria)} — <strong>${esc(c.status)}</strong></div>`).join('') || '<p style="font-size:13px;color:var(--muted);">Nenhuma certidão pública cadastrada.</p>'}
+              <h4 style="margin-top:16px;">Aptidão da Equipe</h4>
+              ${(d.equipe || []).map((e) => `<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;">${esc(e.nome)} (${esc(e.funcao)}) — <strong>${esc(e.status_aptidao)}</strong></div>`).join('') || '<p style="font-size:13px;color:var(--muted);">Nenhum colaborador.</p>'}
+            </div>`;
+        } else {
+          sec.innerHTML = `<div class="card"><h2>Relatório de Serviço</h2><pre style="white-space:pre-wrap;font-size:13px;">${esc(JSON.stringify(r.dados, null, 2))}</pre></div>`;
+        }
+      } catch (e) {
+        sec.innerHTML = `<div class="banner banner-danger">${esc(e.message)}</div>`;
+      }
+    }
+
+    document.getElementById('btn-voltar').onclick = mostrarHome;
+    document.getElementById('btn-menu').onclick = abrirMenuPrincipal;
+    document.getElementById('btn-refresh').onclick = () => {
+      notificar('Atualizando...');
+      carregarAppsEDados(true);
+    };
+    document.getElementById('btn-pending').onclick = abrirModalFilaOffline;
+    window.addEventListener('online', () => { atualizarIndicadorOffline(); sincronizarFila(false); });
+    window.addEventListener('offline', atualizarIndicadorOffline);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && navigator.onLine && SESSAO_TOKEN) {
+        sincronizarFila(true);
+      }
+    });
+
+    (function iniciar() {
+      const m = window.location.hash.match(/#link=([^&]+)/);
+      if (m) {
+        abrirVisualizacaoLink(decodeURIComponent(m[1]));
+        return;
+      }
+      if (SESSAO_TOKEN && USUARIO_ATUAL) {
+        entrarNoHub();
+      } else {
+        mostrarLogin();
+      }
+    })();
+  </script>
+</body>
+</html>
